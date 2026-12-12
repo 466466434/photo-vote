@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff3355">
+<title>照片投票 · 校花校草评选</title>
+<style>
+:root{
+  --red:#ff3355; --red-2:#ff6a4d; --red-dark:#e01e40;
+  --gold:#f6b93b; --silver:#b7bfcc; --bronze:#d4854a;
+  --bg:#f4f5f9; --card:#ffffff; --text:#191c26; --muted:#8d93a4; --line:#eceef4;
+  --shadow:0 6px 20px rgba(24,28,45,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.5;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  max-width:680px; margin:0 auto;
+  min-height:100vh;
+}
+img{display:block;max-width:100%}
+button{font-family:inherit;border:0;cursor:pointer}
+[hidden]{display:none !important}
+.wrap{padding:0 14px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky; top:0; z-index:30;
+  background:rgba(255,255,255,.86); backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+  display:flex; align-items:center; gap:10px;
+}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;letter-spacing:.5px;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--red),var(--red-2));display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:6px 5px 5px 5px;border-radius:3px;background:#fff;opacity:.9}
+.search{flex:1;position:relative}
+.search input{
+  width:100%;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:#f2f3f8;padding:0 12px 0 32px;font-size:13px;outline:none;color:var(--text);
+}
+.search input:focus{border-color:#ffc9d2;background:#fff}
+.search::before{
+  content:"";position:absolute;left:11px;top:11px;width:11px;height:11px;
+  border:2px solid var(--muted);border-radius:50%;
+}
+.search::after{
+  content:"";position:absolute;left:21px;top:22px;width:6px;height:2px;background:var(--muted);transform:rotate(45deg);border-radius:2px;
+}
+
+/* ---------- 头部横幅 ---------- */
+.hero{
+  margin:14px 14px 0; border-radius:20px; padding:20px 18px 18px; color:#fff; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,#ff2f52 0%,#ff5f3d 55%,#ff8a3d 100%);
+  box-shadow:0 10px 26px rgba(255,60,70,.28);
+}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero::before{width:150px;height:150px;right:-52px;top:-62px}
+.hero::after{width:90px;height:90px;right:26px;bottom:-52px;background:rgba(255,255,255,.10)}
+.hero h1{margin:0 0 6px;font-size:21px;line-height:1.25;letter-spacing:.5px}
+.hero p{margin:0;font-size:12.5px;opacity:.92}
+.hero .chip{
+  margin-top:14px;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.22);
+  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;backdrop-filter:blur(4px);
+}
+.hero .chip b{font-size:15px;color:#fff2a8;font-weight:800}
+.hero .chip .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.7)}
+
+/* ---------- 分区标题 ---------- */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:22px 14px 10px}
+.sec-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.3px;position:relative;padding-left:12px}
+.sec-head h2::before{
+  content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:4px;height:15px;border-radius:3px;background:linear-gradient(180deg,var(--red),var(--red-2));
+}
+.sec-head span{font-size:11.5px;color:var(--muted)}
+
+/* ---------- 排行榜 ---------- */
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px}
+.pcard{
+  background:var(--card);border-radius:16px;padding:9px 8px 10px;box-shadow:var(--shadow);
+  border:2px solid transparent;position:relative;text-align:center;overflow:hidden;
+}
+.pcard.g1{border-color:#ffd977;background:linear-gradient(180deg,#fff9e8,#fff 42%)}
+.pcard.g2{border-color:#e2e7f0}
+.pcard.g3{border-color:#f0d5bd}
+.pbadge{font-size:10px;font-weight:800;color:#8a6b00;margin-bottom:6px;letter-spacing:.3px;white-space:nowrap}
+.pcard.g2 .pbadge{color:#6c7686}
+.pcard.g3 .pbadge{color:#a05a25}
+.pimg{width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#f0f1f6}
+.pimg img{width:100%;height:100%;object-fit:cover}
+.pname{margin-top:8px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvotes{margin:2px 0 8px;font-size:11px;color:var(--muted)}
+.pvotes b{color:var(--red);font-size:14.5px;font-weight:800;margin-right:1px}
+
+/* ---------- 选手网格 ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;padding:0 14px}
+.card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.cover{position:relative;aspect-ratio:3/4;background:#f0f1f6;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.card:active .cover img{transform:scale(1.03)}
+.cover .no{
+  position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;
+  font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:8px;backdrop-filter:blur(3px);
+}
+.cover .tk{
+  position:absolute;right:8px;top:8px;background:linear-gradient(135deg,#ffb02e,#ff7a2e);color:#fff;
+  font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px;box-shadow:0 3px 8px rgba(255,140,40,.4);
+}
+.card .body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column}
+.card .name{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .motto{font-size:11px;color:var(--muted);margin-top:3px;min-height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .bar{margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cnt{font-size:11px;color:var(--muted)}
+.cnt b{color:var(--red);font-size:15px;font-weight:800}
+.mini{
+  background:linear-gradient(135deg,var(--red),var(--red-2));color:#fff;font-size:12px;font-weight:700;
+  padding:6px 15px;border-radius:999px;box-shadow:0 4px 12px rgba(255,70,80,.32);transition:transform .12s;
+}
+.mini:active,.btn:active{transform:scale(.94)}
+.mini[disabled]{background:#dfe2ea;color:#9aa0af;box-shadow:none}
+
+/* top3 卡里的投票按钮 */
+.btn{
+  width:100%;background:linear-gradient(135deg,var(--red),var(--red-2));color:#fff;font-weight:800;font-size:12px;
+  padding:7px 0;border-radius:999px;box-shadow:0 4px 12px rgba(255,70,80,.3);
+}
+
+/* ---------- 空状态 ---------- */
+.empty{
+  margin:18px 14px;padding:34px 20px;text-align:center;color:var(--muted);font-size:12.5px;
+  background:#fff;border-radius:16px;border:1px dashed #dfe3ec;line-height:1.9;
+}
+
+/* ---------- 悬浮按钮 ---------- */
+.fab{
+  position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;
+  height:48px;padding:0 22px;border-radius:999px;color:#fff;font-size:15px;font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--red),var(--red-2));
+  box-shadow:0 10px 24px rgba(255,50,70,.4);display:flex;align-items:center;gap:5px;
+}
+.fab:active{transform:scale(.95)}
+
+/* ---------- 弹窗 ---------- */
+.mask{
+  position:fixed;inset:0;z-index:50;background:rgba(14,17,26,.5);backdrop-filter:blur(2px);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.sheet{
+  width:100%;max-width:680px;background:#fff;border-radius:22px 22px 0 0;
+  padding:16px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;
+  animation:up .24s ease-out;
+}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sheet-head h3{margin:0;font-size:16.5px;font-weight:800}
+.close{width:30px;height:30px;border-radius:50%;background:#f2f3f8;color:#6b7280;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}
+.tip{font-size:11.5px;color:var(--muted);margin:2px 0 14px}
+#file{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:3;font-size:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.pick{
+  width:100%;aspect-ratio:4/3;border-radius:16px;border:2px dashed #dfe3ec;background:#fafbfe;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#9aa0af;
+  font-size:12.5px;overflow:hidden;position:relative;
+}
+.pick .plus{font-size:30px;line-height:1;color:#c3c8d4;font-weight:300}
+.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick .redo{
+  position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;
+  padding:5px 11px;border-radius:999px;backdrop-filter:blur(4px);z-index:4;
+}
+.field{margin-top:14px}
+.field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.field label em{color:var(--red);font-style:normal;margin-left:2px}
+.field input{
+  width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:#f7f8fc;
+  padding:0 13px;font-size:14px;outline:none;color:var(--text);
+}
+.field input:focus{border-color:#ffc0cb;background:#fff;box-shadow:0 0 0 3px rgba(255,51,85,.07)}
+.submit{
+  width:100%;margin-top:20px;height:48px;border-radius:14px;color:#fff;font-size:15.5px;font-weight:800;
+  background:linear-gradient(135deg,var(--red),var(--red-2));box-shadow:0 10px 22px rgba(255,50,70,.3);
+}
+.submit[disabled]{opacity:.6;box-shadow:none}
+
+/* ---------- 本机模式提示 ---------- */
+.localbar{
+  margin:10px 14px 0;background:#fff5e6;border:1px solid #ffdfae;color:#8a5b00;
+  border-radius:12px;padding:9px 12px;font-size:11.5px;line-height:1.6;
+}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:80;
+  background:rgba(20,22,32,.9);color:#fff;font-size:13px;font-weight:600;padding:11px 20px;border-radius:12px;
+  opacity:0;pointer-events:none;transition:.2s;max-width:76vw;text-align:center;line-height:1.6;
+}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* 动画 */
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
+.bump{animation:pop .38s ease-out}
+@keyframes fly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-46px) scale(1.35)}}
+.fly{position:absolute;left:50%;top:-6px;color:var(--red);font-weight:800;font-size:16px;animation:fly .7s ease-out forwards;pointer-events:none}
+.card,.pcard{position:relative}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><i></i>投票</div>
+  <div class="search"><input id="q" type="search" placeholder="请输入选手名称或编号" autocomplete="off"></div>
+</header>
+
+<section class="hero">
+  <h1 id="hTitle">校花校草评选</h1>
+  <p id="hSub">上传一张照片，让大家投你一票</p>
+  <div class="chip">每人每天可以投 <b id="hQuota">3</b> 票 <span class="dot"></span> 今日剩余 <b id="left">3</b> 票</div>
+</section>
+
+<div id="srvBar" style="display:none;position:sticky;top:0;z-index:60;background:#fff4f6;border-bottom:1px solid #ffd9e0;padding:10px 12px;align-items:center;gap:8px;font-size:12.5px">
+  <input id="srvInput" placeholder="服务器地址，例如 192.168.1.78:3000"
+         style="flex:1;min-width:0;border:1px solid #ffc9d4;border-radius:8px;padding:8px 10px;font-size:13px;color:#191c26;background:#fff">
+  <button id="srvGo" style="background:#ff3355;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600">连接</button>
+</div>
+<script>
+(function () {
+  if (location.protocol !== 'file:') return;
+  var bar = document.getElementById('srvBar');
+  if (bar) { bar.style.display = 'flex'; }
+  var inp = document.getElementById('srvInput');
+  inp.value = localStorage.getItem('pv_server') || '';
+  document.getElementById('srvGo').onclick = function () {
+    var u = (inp.value || '').trim();
+    if (!u) { alert('先填服务器地址'); return; }
+    if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+    if (!/\/$/.test(u)) u += '/';
+    localStorage.setItem('pv_server', u);
+    location.href = u;
+  };
+})();
+</script>
+<div class="localbar" id="localBar" hidden>
+  本机模式：照片只存在这台设备的浏览器里，别人看不到。想让别人也能看见并投票，用 <b>node server.js</b> 启动后从服务器地址打开。
+</div>
+
+<div class="sec-head"><h2>排行榜</h2><span id="totalTxt">还没有人</span></div>
+<div class="podium" id="podium"></div>
+
+<div class="sec-head"><h2>全部选手</h2><span id="sortTxt">按票数排序</span></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden>
+  还没有人报名<br>点右下角「我要报名」上传第一张照片
+</div>
+
+<button class="fab" id="fab"><span style="font-size:19px;font-weight:400;margin-top:-2px">+</span> 我要报名</button>
+
+<!-- 报名弹窗 -->
+<div class="mask" id="mask" hidden>
+  <div class="sheet" id="sheet">
+    <div class="sheet-head">
+      <h3>我要报名</h3>
+      <button class="close" id="closeBtn">✕</button>
+    </div>
+    <div class="tip">上传的照片会公开展示，选一张能看清脸的</div>
+    <div class="pick" id="pick">
+      <span class="plus">+</span>
+      <span id="pickTxt">点击上传照片</span>
+      <img id="preview" alt="" hidden>
+      <span class="redo" id="redo" hidden>换一张</span>
+      <input id="file" type="file" accept="image/*" tabindex="-1">
+    </div>
+
+
+    <div class="field">
+      <label for="name">你的名字<em>*</em></label>
+      <input id="name" maxlength="12" placeholder="例如：刘文静" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="motto">一句话拉票（可选）</label>
+      <input id="motto" maxlength="30" placeholder="例如：帮我点一票，谢谢啦" autocomplete="off">
+    </div>
+
+    <button class="submit" id="submitBtn">提交报名</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ====== 可改的配置 ====== */
+  var CFG = {
+    title: '校花校草评选',
+    sub: '上传一张照片，让大家投你一票',
+    quota: 3
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&' + 'amp;', '<': '&' + 'lt;', '>': '&' + 'gt;', '"': '&' + 'quot;', "'": '&#' + '39;' }[c];
+    });
+  };
+
+  /* ====== 服务器地址：file:// 打开时从 localStorage 取 ====== */
+  var SRV = (location.protocol === 'file:') ? (localStorage.getItem('pv_server') || '') : '';
+  var STATE = { players: [], quota: { limit: CFG.quota, used: 0, left: CFG.quota } };
+  var LOCAL = false;          // 是否是本机模式（没有后端）
+  var pickedBlob = null;      // 压缩后的照片
+  var pickedURL = '';
+  var busy = false;
+
+  /* ================= 本机模式存储 ================= */
+  var LS_P = 'pv_players_v1';
+  var LS_Q = 'pv_quota_v1';
+
+  function todayKey() {
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function lsGet(k, def) {
+    try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch (e) { toast('本地存储满了，删掉几张再试'); return false; }
+  }
+  function localQuota() {
+    var rec = lsGet(LS_Q, null);
+    var used = (rec && rec.date === todayKey()) ? rec.count : 0;
+    return { limit: CFG.quota, used: used, left: Math.max(0, CFG.quota - used) };
+  }
+  function localState() {
+    var list = lsGet(LS_P, []);
+    list.sort(function (a, b) { return (b.votes - a.votes) || (a.seq - b.seq); });
+    list.forEach(function (p, i) { p.rank = i + 1; });
+    return { players: list, quota: localQuota() };
+  }
+
+  /* ================= 请求封装 ================= */
+  function api(url, opt) {
+    if (SRV) { url = SRV + String(url).replace(/^\/+/, ''); }   // file:// 必须拼完整地址
+    return fetch(url, opt).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) { var e = new Error(d && d.error ? d.error : ('HTTP ' + r.status)); e.quota = d && d.quota; throw e; }
+        return d;
+      });
+    });
+  }
+
+  async function init() {
+    $('hTitle').textContent = CFG.title;
+    $('hSub').textContent = CFG.sub;
+    $('hQuota').textContent = CFG.quota;
+    document.title = CFG.title;
+
+    if (location.protocol === 'file:' && !SRV) {
+      STATE = localState(); LOCAL = true;
+      $('localBar').hidden = false;
+      render();
+      return;
+    }
+    try {
+      var d = await api('api/state', { cache: 'no-store' });
+      STATE = d; LOCAL = false;
+    } catch (e) {
+      STATE = localState(); LOCAL = true;
+      $('localBar').hidden = false;
+    }
+    render();
+  }
+
+  /* ================= 渲染 ================= */
+  var MEDAL = ['🥇', '🥈', '🥉'];
+  var CN = ['一', '二', '三'];
+
+  function renderPodium(list) {
+    var top = list.slice(0, 3);
+    var box = $('podium');
+    if (!top.length) { box.innerHTML = ''; return; }
+    box.innerHTML = top.map(function (p, i) {
+      return '' +
+      '<div class="pcard g' + (i + 1) + '" data-id="' + esc(p.id) + '">' +
+        '<div class="pbadge">' + MEDAL[i] + ' 第' + CN[i] + '名</div>' +
+        '<div class="pimg"><img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" loading="lazy"></div>' +
+        '<div class="pname">' + esc(p.name) + '</div>' +
+        '<div class="pvotes"><b>' + p.votes + '</b> 票</div>' +
+        '<button class="btn vote" data-id="' + esc(p.id) + '">投票</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderGrid(list) {
+    $('grid').innerHTML = list.map(function (p) {
+      return '' +
+      '<div class="card" data-id="' + esc(p.id) + '">' +
+        '<div class="cover">' +
+          '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" loading="lazy">' +
+          '<span class="no">#' + p.seq + '</span>' +
+          (p.rank <= 3 ? '<span class="tk">TOP' + p.rank + '</span>' : '') +
+        '</div>' +
+        '<div class="body">' +
+          '<div class="name">' + esc(p.name) + '</div>' +
+          '<div class="motto">' + esc(p.motto || '') + '</div>' +
+          '<div class="bar">' +
+            '<span class="cnt"><b>' + p.votes + '</b> 票</span>' +
+            '<button class="mini vote" data-id="' + esc(p.id) + '"' + (STATE.quota.left <= 0 ? ' disabled' : '') + '>投票</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function render() {
+    var kw = ($('q').value || '').trim().toLowerCase();
+    var all = STATE.players || [];
+    var shown = kw
+      ? all.filter(function (p) {
+          return (p.name || '').toLowerCase().indexOf(kw) > -1 || String(p.seq) === kw || ('#' + p.seq) === kw;
+        })
+      : all;
+
+    renderPodium(shown);
+    renderGrid(shown);
+    $('empty').hidden = shown.length > 0;
+    $('left').textContent = STATE.quota.left;
+
+    var totalVotes = all.reduce(function (s, p) { return s + (p.votes || 0); }, 0);
+    $('totalTxt').textContent = all.length ? ('共 ' + all.length + ' 人 · ' + totalVotes + ' 票') : '还没有人';
+    $('sortTxt').textContent = kw ? ('搜到 ' + shown.length + ' 个') : '按票数排序';
+
+    if (STATE.quota.left <= 0) {
+      $('empty').hidden = shown.length > 0;
+    }
+  }
+
+  /* ================= toast ================= */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  /* ================= 投票 ================= */
+  async function vote(id) {
+    if (busy) return;
+    if (STATE.quota.left <= 0) { toast('今天 ' + CFG.quota + ' 票已经投完了，明天再来'); return; }
+
+    busy = true;
+    try {
+      if (LOCAL) {
+        var list = lsGet(LS_P, []);
+        var p = list.find(function (x) { return x.id === id; });
+        if (!p) throw new Error('没有这个选手');
+        var rec = lsGet(LS_Q, null);
+        var used = (rec && rec.date === todayKey()) ? rec.count : 0;
+        if (used >= CFG.quota) throw new Error('今天的票投完了');
+        p.votes += 1;
+        lsSet(LS_Q, { date: todayKey(), count: used + 1 });
+        if (!lsSet(LS_P, list)) throw new Error('本地存储满了');
+        STATE.players = localState().players;
+        STATE.quota = localQuota();
+        STATE.players.forEach(function (x, i) { x.rank = i + 1; });
+      } else {
+        var d = await api('api/vote/' + encodeURIComponent(id), { method: 'POST' });
+        STATE.quota = d.quota;
+        var target = STATE.players.find(function (x) { return x.id === id; });
+        if (target) target.votes = d.votes;
+        STATE.players.sort(function (a, b) { return (b.votes - a.votes) || (a.seq - b.seq); });
+        STATE.players.forEach(function (x, i) { x.rank = i + 1; });
+      }
+
+      render();
+      flash(id);
+      pulse(id);
+    } catch (e) {
+      if (e.quota) STATE.quota = e.quota;
+      toast(e.message || '投票失败');
+      render();
+    } finally {
+      busy = false;
+    }
+  }
+
+  function pulse(id) {
+    var el = document.querySelector('.card[data-id="' + id + '"] .cnt b');
+    if (el) { el.classList.add('bump'); setTimeout(function () { el.classList.remove('bump'); }, 420); }
+  }
+
+  function flash(id) {
+    var card = document.querySelector('.card[data-id="' + id + '"]') || document.querySelector('.pcard[data-id="' + id + '"]');
+    if (!card) return;
+    var s = document.createElement('span');
+    s.className = 'fly';
+    s.textContent = '+1';
+    card.appendChild(s);
+    setTimeout(function () { s.remove(); }, 720);
+  }
+
+  /* ================= 搜索 ================= */
+  var qTimer = null;
+  $('q').addEventListener('input', function () {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(render, 120);
+  });
+
+  /* ================= 事件：投票按钮 ================= */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.vote') : null;
+    if (!btn) return;
+    e.preventDefault();
+    vote(btn.getAttribute('data-id'));
+  });
+
+  /* ================= 图片压缩 ================= */
+  function compress(file, maxSide, quality) {
+    maxSide = maxSide || 1280;
+    quality = quality || 0.86;
+    return new Promise(function (resolve, reject) {
+      // 空 type 的文件（部分安卓文件管理器/相册会这样）也放行，靠 img.onerror 兜底
+      var t = (file.type || '').toLowerCase();
+      if (t && t.indexOf('image/') !== 0) { reject(new Error('要选图片文件')); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, maxSide / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        cv.toBlob(function (b) {
+          if (b) resolve(b); else reject(new Error('照片处理失败'));
+        }, 'image/jpeg', quality);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('这张图读不出来')); };
+      img.src = url;
+    });
+  }
+
+  function blobToDataURL(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(new Error('读取失败')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  /* ================= 报名弹窗 ================= */
+  function openSheet() {
+    $('mask').hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { $('name').focus(); }, 260);
+  }
+  function closeSheet() {
+    $('mask').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  $('fab').addEventListener('click', openSheet);
+  $('closeBtn').addEventListener('click', closeSheet);
+  $('mask').addEventListener('click', function (e) { if (e.target === $('mask')) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  // 选中照片后压到 1280 宽再上传；失败要给回显，不能默默吞掉
+  function handlePick(f) {
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('这个不是图片'); return; }
+    compress(f, 1280, 0.86).then(function (b) {
+      if (!b || !b.size) throw new Error('照片读不出来，换一张试试');
+      pickedBlob = b;
+      if (pickedURL) URL.revokeObjectURL(pickedURL);
+      pickedURL = URL.createObjectURL(b);
+      $('preview').src = pickedURL;
+      $('preview').hidden = false;
+      $('pickTxt').hidden = true;
+      $('pick').querySelector('.plus').style.display = 'none';
+      $('redo').hidden = false;
+    }).catch(function (err) {
+      toast((err && err.message) || '照片处理失败，换一张试试');
+    });
+  }
+
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    handlePick(f);
+  });
+
+  // 有的内置浏览器 change 不触发，用拖拽兜底
+  $('pick').addEventListener('dragover', function (e) { e.preventDefault(); });
+  $('pick').addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handlePick(f);
+  });
+
+  $('submitBtn').addEventListener('click', async function () {
+    var btn = this;
+    var name = ($('name').value || '').replace(/\s+/g, ' ').trim();
+    var motto = ($('motto').value || '').replace(/\s+/g, ' ').trim();
+
+    if (!pickedBlob) { toast('先选一张照片'); return; }
+    if (name.length < 1) { toast('名字还没写'); return; }
+    if (name.length > 12) { toast('名字最多 12 个字'); return; }
+
+    btn.disabled = true;
+    btn.textContent = '提交中…';
+    var mineId = null;
+    try {
+      if (LOCAL) {
+        var dataURL = await blobToDataURL(pickedBlob);
+        var list = lsGet(LS_P, []);
+        var seq = list.reduce(function (m, p) { return Math.max(m, p.seq || 0); }, 0) + 1;
+        var newId = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        list.push({
+          id: newId,
+          seq: seq, name: name, motto: motto, photo: dataURL, votes: 0, rank: 0
+        });
+        mineId = newId;
+        if (!lsSet(LS_P, list)) throw new Error('本地存储满了，删几张再试');
+        STATE.players = localState().players;
+        STATE.quota = localQuota();
+      } else {
+        var fd = new FormData();
+        fd.append('name', name);
+        fd.append('motto', motto);
+        fd.append('photo', pickedBlob, 'photo.jpg');
+        var d = await api('api/players', { method: 'POST', body: fd });
+        mineId = (d && d.player && d.player.id) || null;
+        // 拉最新列表失败不该让整次报名报错（这时服务端已经写入成功）
+        try {
+          STATE = await api('api/state', { cache: 'no-store' });
+        } catch (e2) {
+          if (d && d.player) {
+            var tmp = STATE.players.filter(function (p) { return p.id !== d.player.id; });
+            tmp.push(d.player);
+            tmp.sort(function (a, b) { return (b.votes - a.votes) || (a.seq - b.seq); });
+            tmp.forEach(function (p, i) { p.rank = i + 1; });
+            STATE.players = tmp;
+          }
+        }
+      }
+
+      resetForm();
+      closeSheet();
+      render();
+      toast('报名成功，照片已经上榜了');
+      setTimeout(function () {
+        var el = mineId ? document.querySelector('.card[data-id="' + mineId + '"]') : null;
+        if (!el) el = document.querySelector('#grid .card:last-child');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 250);
+    } catch (e) {
+      toast(e.message || '提交失败');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '提交报名';
+    }
+  });
+
+  function resetForm() {
+    pickedBlob = null;
+    if (pickedURL) { URL.revokeObjectURL(pickedURL); pickedURL = ''; }
+    $('preview').hidden = true;
+    $('preview').removeAttribute('src');
+    $('pickTxt').hidden = false;
+    $('pick').querySelector('.plus').style.display = '';
+    $('redo').hidden = true;
+    $('name').value = '';
+    $('motto').value = '';
+  }
+
+  /* ================= 启动 ================= */
+  init();
+
+  // 定时同步（只在联机模式）
+  setInterval(async function () {
+    if (LOCAL || document.hidden || busy) return;
+    try {
+      var d = await api('api/state', { cache: 'no-store' });
+      var old = JSON.stringify(STATE.players);
+      STATE.players = d.players;
+      STATE.quota = d.quota;
+      if (JSON.stringify(d.players) !== old) render();
+      else $('left').textContent = STATE.quota.left;
+    } catch (e) {}
+  }, 8000);
+})();
+</script>
+</body>
+</html>
