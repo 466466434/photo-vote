@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: photo-vote
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: DAILY_QUOTA
+        value: "3"
+      - key: ADMIN_TOKEN
+        generateValue: true

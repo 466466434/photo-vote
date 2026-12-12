@@ -1,0 +1,17 @@
+{
+  "name": "photo-vote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "照片投票站：上传照片报名，别人能看见并投票",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
